@@ -1,4 +1,5 @@
 from tkinter import *
+from tkinter import messagebox
 import threading
 import queue
 from random import choice
@@ -28,8 +29,14 @@ def beach(event,id,queue):
                     for grain in sandline:
                         printable_sand += (''.join(grain))
                     printable_sand += "\n"
-                print(printable_sand, end='\r')
+                #print(printable_sand, end='\r')
+                if not event.is_set():
+                    break
                 queue.put(printable_sand)
+            if not event.is_set():
+                    break
+        if not event.is_set():
+                    break
 
         for i in range(round(len(sand)/2),0,-1):
             for j in range(len(sand[i])):
@@ -43,8 +50,16 @@ def beach(event,id,queue):
                 for grain in sandline:
                     printable_sand += (''.join(grain))
                 printable_sand += "\n"
-            print(printable_sand, end='\r')
+            if not event.is_set():
+                break
+            #print(printable_sand, end='\r')
             queue.put(printable_sand)
+
+def window_exit():
+    close = messagebox.askyesno("Exit?", "Are you sure you want to exit?")
+    if close:
+        event.clear()
+        root.destroy()
 
 def update_label(label):
     label.configure(text=queue.get())
@@ -59,6 +74,8 @@ beach1.start()
 # create root window
 root = Tk()
 
+# call window exit when window is closed to end the beach1 thread nicely
+root.protocol("WM_DELETE_WINDOW", window_exit)   
 # root window title and dimension
 root.title("sand")
 # Set geometry (widthxheight)
@@ -78,9 +95,6 @@ lbl.grid()
 
 update_label(lbl)
 
-# change event status to False when window is closed to end the beach1 thread nicely
-root.protocol("WM_DELETE_WINDOW", event.clear())   
-
 try:
     # all widgets will be here
     # Execute Tkinter
@@ -88,4 +102,4 @@ try:
 
 except KeyboardInterrupt:
     event.clear()
-    exit()
+    root.destroy()
